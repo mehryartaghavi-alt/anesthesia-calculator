@@ -114,10 +114,15 @@ body{margin:0;font-family:Arial,Helvetica,sans-serif;background:#f4f7fb;color:#1
 <label for="plateauInput">Plateau Pressure (cmH₂O)</label>
 <input type="number" id="plateauInput" min="0" step="0.1" placeholder="Plateau Pressure" oninput="calculateVentilator(); calculateRespiratoryMechanics(); calculateVentilationAdvanced(); calculateAdvanced()">
 </div>
+    <div class="input-group">
+    <label for="peakInput">Peak Inspiratory Pressure (cmH₂O)</label>
+    <input type="number" id="peakInput"  min="1" step="0.1" placeholder="Peak Pressure"  oninput="calculateVentilator(); calculateRespiratoryMechanics(); calculateVentilationAdvanced(); calculateAdvanced()">
+</div>
 </div>
 <div class="results-grid" style="margin-top:15px;">
 <div class="result-box"><div class="result-title">Driving Pressure</div><div class="result-value" id="drivingPressure">—</div><div class="result-note">cmH₂O</div></div>
 <div class="result-box"><div class="result-title">Static Compliance</div><div class="result-value" id="staticCompliance">—</div><div class="result-note">mL/cmH₂O</div></div>
+<div class="result-box"> <div class="result-title">Dynamic Compliance</div> <div class="result-value" id="dynamicCompliance">—</div> <div class="result-note">mL/cmH₂O</div></div>
 </div>
 </div>
 
@@ -376,22 +381,49 @@ calculateAdvanced();
         vt > 0 ? (vt/pbw).toFixed(1) : "—";
 
     const peepInput = document.getElementById("peepInput");
-    const plateauInput = document.getElementById("plateauInput");
-    const peep = Number(peepInput.value);
-    const plateau = Number(plateauInput.value);
+const plateauInput = document.getElementById("plateauInput");
+const peakInput = document.getElementById("peakInput");
 
-    if(peepInput.value !== "" && plateauInput.value !== "" && plateau >= peep){
-        const drivingPressure = plateau-peep;
-        document.getElementById("drivingPressure").innerText = drivingPressure.toFixed(1);
+const peep = Number(peepInput.value);
+const plateau = Number(plateauInput.value);
+const peak = Number(peakInput.value);
 
-        document.getElementById("staticCompliance").innerText =
-            drivingPressure > 0 && vt > 0
-                ? (vt/drivingPressure).toFixed(1)
-                : "—";
-    }else{
-        document.getElementById("drivingPressure").innerText = "—";
-        document.getElementById("staticCompliance").innerText = "—";
-    }
+// محاسبه Static Compliance بر اساس فشار پلاتو
+if (
+    peepInput.value !== "" &&
+    plateauInput.value !== "" &&
+    plateau > peep
+) {
+    const staticDrivingPressure = plateau - peep;
+
+    document.getElementById("drivingPressure").innerText =
+        staticDrivingPressure.toFixed(1);
+
+    document.getElementById("staticCompliance").innerText =
+        vt > 0
+            ? (vt / staticDrivingPressure).toFixed(1)
+            : "—";
+
+} else {
+    document.getElementById("drivingPressure").innerText = "—";
+    document.getElementById("staticCompliance").innerText = "—";
+}
+
+// محاسبه Dynamic Compliance بر اساس فشار پیک
+if (
+    peepInput.value !== "" &&
+    peakInput.value !== "" &&
+    peak > peep
+) {
+    const dynamicDrivingPressure = peak - peep;
+
+    document.getElementById("dynamicCompliance").innerText =
+        vt > 0
+            ? (vt / dynamicDrivingPressure).toFixed(1)
+            : "—";
+
+} else {
+    document.getElementById("dynamicCompliance").innerText = "—";
 }
 
 function calculateRespiratoryMechanics(){
