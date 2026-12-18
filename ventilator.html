@@ -354,9 +354,14 @@ function calculateVentilator(){
     document.getElementById("tidalVolume").innerText = Math.round(recommendedVT);
 
     const vtInput = document.getElementById("vtInput");
-    if(!vtInput.value || Number(vtInput.value) <= 0){
-        vtInput.value = Math.round(recommendedVT);
-    }
+
+// انتقال مقدار جدید به بخش Ventilation در هر بار تغییر انتخاب
+vtInput.value = Math.round(recommendedVT);
+
+// اجرای مجدد محاسبات وابسته
+calculateVentilationAdvanced();
+calculateRespiratoryMechanics();
+calculateAdvanced();
 
     const vt = Number(vtInput.value);
     const rr = Number(document.getElementById("rrInput").value);
